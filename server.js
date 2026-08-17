@@ -17,6 +17,10 @@ function findTask(id) {
   return tasks.find((t) => t.id === id);
 }
 
+function isValidTitle(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 app.get("/", (req, res) => {
   res.json({
     name: "Task API",
@@ -43,6 +47,20 @@ app.get("/tasks/:id", (req, res) => {
     return res.status(404).json({ error: `Task ${id} not found` });
   }
   res.json(task);
+});
+
+app.post("/tasks", (req, res) => {
+  const body = req.body || {};
+  if (!isValidTitle(body.title)) {
+    return res.status(400).json({ error: "Field 'title' is required and must be a non-empty string" });
+  }
+  const newTask = {
+    id: nextId++,
+    title: body.title.trim(),
+    done: typeof body.done === "boolean" ? body.done : false
+  };
+  tasks.push(newTask);
+  res.status(201).json(newTask);
 });
 
 app.listen(PORT, () => {
