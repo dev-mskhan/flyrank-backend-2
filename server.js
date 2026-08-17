@@ -63,6 +63,43 @@ app.post("/tasks", (req, res) => {
   res.status(201).json(newTask);
 });
 
+app.put("/tasks/:id", (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: "Invalid task id" });
+  }
+  const task = findTask(id);
+  if (!task) {
+    return res.status(404).json({ error: `Task ${id} not found` });
+  }
+  const body = req.body || {};
+  if (body.title !== undefined && !isValidTitle(body.title)) {
+    return res.status(400).json({ error: "Field 'title' must be a non-empty string" });
+  }
+  if (body.done !== undefined && typeof body.done !== "boolean") {
+    return res.status(400).json({ error: "Field 'done' must be a boolean" });
+  }
+  if (body.title === undefined && body.done === undefined) {
+    return res.status(400).json({ error: "Provide at least 'title' or 'done' to update" });
+  }
+  if (body.title !== undefined) task.title = body.title.trim();
+  if (body.done !== undefined) task.done = body.done;
+  res.json(task);
+});
+
+app.delete("/tasks/:id", (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: "Invalid task id" });
+  }
+  const index = tasks.findIndex((t) => t.id === id);
+  if (index === -1) {
+    return res.status(404).json({ error: `Task ${id} not found` });
+  }
+  tasks.splice(index, 1);
+  res.status(204).send();
+});
+
 app.listen(PORT, () => {
   console.log(`Task API listening at http://localhost:${PORT}`);
 });
