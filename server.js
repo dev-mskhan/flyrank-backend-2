@@ -1,4 +1,7 @@
 const express = require("express");
+const swaggerUi = require("swagger-ui-express");
+const fs = require("fs");
+const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,7 +28,7 @@ app.get("/", (req, res) => {
   res.json({
     name: "Task API",
     version: "1.0",
-    endpoints: ["/tasks", "/health"]
+    endpoints: ["/tasks", "/health", "/docs"]
   });
 });
 
@@ -100,8 +103,17 @@ app.delete("/tasks/:id", (req, res) => {
   res.status(204).send();
 });
 
+try {
+  const openapiPath = path.join(__dirname, "openapi.json");
+  const openapiDocument = JSON.parse(fs.readFileSync(openapiPath, "utf8"));
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiDocument));
+} catch (err) {
+  console.error("Failed to load openapi.json:", err.message);
+}
+
 app.listen(PORT, () => {
   console.log(`Task API listening at http://localhost:${PORT}`);
+  console.log(`Swagger UI available at http://localhost:${PORT}/docs`);
 });
 
 module.exports = app;
